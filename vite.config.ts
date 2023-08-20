@@ -7,16 +7,22 @@ import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import {VueRouterAutoImports} from "unplugin-vue-router";
-
-
+import Layouts from 'vite-plugin-vue-layouts'
+// import imagemin from 'unplugin-imagemin/vite';
+import Icons from 'unplugin-icons/vite'
+import _ from 'lodash'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
     VueRouter({
       routesFolder: 'src/pages',
-      dts: './types/generate/typed-router.d.ts'
+      dts: './types/generate/typed-router.d.ts',
     }),
+      Layouts({
+        layoutsDirs: 'src/layouts',
+        defaultLayout: 'default'
+      }),
     AutoImport({
       imports: [
         'vue',
@@ -30,10 +36,15 @@ export default defineConfig({
       dts: './types/generate/auto-imports.d.ts'
     }),
     Components({
-
+      dirs: ['src/components'],
       resolvers: [ElementPlusResolver()],
       dts: './types/generate/components.d.ts'
     }),
+    // imagemin(),
+    Icons({
+      // experimental
+      autoInstall: true,
+    })
   ],
   resolve: {
     alias: {
