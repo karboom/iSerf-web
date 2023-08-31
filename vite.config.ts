@@ -17,7 +17,7 @@ export default defineConfig({
     vue(),
     VueRouter({
       routesFolder: 'src/pages',
-      dts: './types/generate/typed-router.d.ts',
+      dts: './generated/types/typed-router.d.ts',
     }),
       Layouts({
         layoutsDirs: 'src/layouts',
@@ -33,12 +33,12 @@ export default defineConfig({
         },
       ],
       resolvers: [ElementPlusResolver()],
-      dts: './types/generate/auto-imports.d.ts'
+      dts: './generated/types/auto-imports.d.ts'
     }),
     Components({
       dirs: ['src/components'],
       resolvers: [ElementPlusResolver()],
-      dts: './types/generate/components.d.ts'
+      dts: './generated/types/components.d.ts'
     }),
     // imagemin(),
     Icons({
