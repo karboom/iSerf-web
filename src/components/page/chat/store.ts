@@ -80,7 +80,7 @@ export type ChatState = {
   local: LocalState,
 }
 
-export const chatStore = defineStore('chat', {
+export const chatStore = (id: string) => defineStore('chat-' + id, {
   state: (): ChatState => ({
     remote: { messages: [] },
     local: {
@@ -91,6 +91,7 @@ export const chatStore = defineStore('chat', {
   getters: {
 
   },
+
   actions: {
     /**
      * 开启socket连接
@@ -134,7 +135,12 @@ export const chatStore = defineStore('chat', {
         log.info("received message", data)
         this.receive(data.item)
       })
+
+
+      // this.testReceive()
     },
+
+
 
     /**
      * 发送对话内容
@@ -164,10 +170,113 @@ export const chatStore = defineStore('chat', {
 
         if (message.isSegment === 1) {
           lastMessage.text += message.text
+          return
         }
-      } else {
-        this.remote.messages.push(message)
       }
+      this.remote.messages.push(message)
+    },
+
+    /**
+     * 测试消息接收，模拟所有类型的 message.type，每 1 秒推送一条
+     */
+    testReceive() {
+      this.remote.messages.push({role: MessageRole.USER})
+      log.info('testReceive 开始测试消息接收')
+      
+      const testMessages: RemoteState['messages'] = [
+        // TEXT 类型
+        {
+          id: 'test-1',
+          role: MessageRole.ASSISTANT,
+          type: MessageType.TEXT,
+          text: '这是一条文本消息测试',
+          usage: {
+            total: 100,
+            promptTotal: 50,
+            completionTotal: 50
+          }
+        },
+        // IMAGE 类型
+        {
+          id: 'test-2',
+          role: MessageRole.ASSISTANT,
+          type: MessageType.IMAGE,
+          images: ['https://via.placeholder.com/300x200', 'https://via.placeholder.com/400x300']
+        },
+        // VIDEO 类型
+        {
+          id: 'test-3',
+          role: MessageRole.ASSISTANT,
+          type: MessageType.VIDEO,
+          video: 'https://www.w3schools.com/html/mov_bbb.mp4'
+        },
+        // AUDIO 类型
+        {
+          id: 'test-4',
+          role: MessageRole.ASSISTANT,
+          type: MessageType.AUDIO,
+          audio: 'https://www.w3schools.com/html/horse.mp3'
+        },
+        // MIXED 类型
+        {
+          id: 'test-5',
+          role: MessageRole.ASSISTANT,
+          type: MessageType.MIXED,
+          mixed: [
+
+          ]
+        },
+        // CUSTOM 类型
+        {
+          id: 'test-6',
+          role: MessageRole.ASSISTANT,
+          type: MessageType.CUSTOM,
+          custom: {
+            component: 'echart',
+            props: {
+              title: '自定义组件测试',
+              shadow: 'hover'
+            }
+          }
+        } as RemoteState['messages'][number],
+        // TIP 类型
+        {
+          id: 'test-7',
+          role: MessageRole.SYSTEM,
+          type: MessageType.TIP,
+          text: '这是一条提示信息'
+        } as RemoteState['messages'][number],
+        // THINKING 类型
+        {
+          id: 'test-8',
+          role: MessageRole.ASSISTANT,
+          type: MessageType.THINKING,
+          text: '思考中...'
+        } as RemoteState['messages'][number],
+        // ERROR 类型
+        {
+          id: 'test-9',
+          role: MessageRole.SYSTEM,
+          type: MessageType.ERROR,
+          text: '发生了一个错误'
+        } as RemoteState['messages'][number]
+      ]
+
+      let index = 0
+      const interval = setInterval(() => {
+        if (index >= testMessages.length) {
+          clearInterval(interval)
+          log.info('testReceive 测试消息推送完成')
+          return
+        }
+
+        const message = testMessages[index]
+        log.info(`testReceive 推送第 ${index + 1} 条测试消息:`, message)
+        this.receive(message)
+        index++
+      }, 1000)
+
+      log.info('testReceive 测试消息推送已开始，共', testMessages.length, '条消息')
     }
   }
 })
